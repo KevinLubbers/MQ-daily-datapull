@@ -826,6 +826,7 @@ mq_drive_path = r"C:\MQIIv7_CD"
 
 
 #open google
+'''DEPRECATED
 google_location = pyautogui.locateCenterOnScreen(google_img)
 pyautogui.click(google_location, button='right')
 time.sleep(1)
@@ -833,11 +834,25 @@ pyautogui.typewrite('n')
 time.sleep(1)
 pyautogui.press('enter')
 time.sleep(2)
+'''
+#open google and nav to OneDrive URL
+pyautogui.press('winleft')
+time.sleep(2)
+pyautogui.typewrite('chrome')
+time.sleep(1)
+pyautogui.press('enter')
+time.sleep(2)
+onedrive_url = "hidden for security reasons"
+pyautogui.typewrite(onedrive_url)
+pyautogui.press('enter')
+time.sleep(10)
 
 #click correct OneDrive bookmark
+'''DEPRECATED
 bookmark_location = pyautogui.locateCenterOnScreen(bookmark_img)
 pyautogui.click(bookmark_location)
 time.sleep(10)
+'''
 
 #add files in OneDrive
 pyautogui.press('tab')
@@ -899,17 +914,33 @@ time.sleep(3)
 
 
 #open new window for add folder
+'''DEPRECATED
 pyautogui.click(google_location, button='right')
 time.sleep(1)
 pyautogui.typewrite('n')
 time.sleep(1)
 pyautogui.press('enter')
 time.sleep(2)
+'''
+
+#open google and nav to OneDrive URL
+pyautogui.press('winleft')
+time.sleep(2)
+pyautogui.typewrite('chrome')
+time.sleep(1)
+pyautogui.press('enter')
+time.sleep(2)
+#no need to redeclare URL
+pyautogui.typewrite(onedrive_url)
+pyautogui.press('enter')
+time.sleep(10)
 
 #click correct OneDrive bookmark
+'''DEPRECATED
 bookmark_location = pyautogui.locateCenterOnScreen(bookmark_img)
 pyautogui.click(bookmark_location)
 time.sleep(10)
+'''
 
 #add folder in OneDrive
 pyautogui.press('tab')
