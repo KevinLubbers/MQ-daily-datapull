@@ -31,7 +31,8 @@ EMAIL_SUBJECT = r"\\MQPROD7\Users\MQPGMR\Desktop\MQ_Daily_Disc\subject.txt"
 # Part 3 file locations
 DEVELOPMENT_PATH = r'C:\Development\MQ6_DB12'
 DB_FOLDER_PATH = r'C:\db'
-DB_BACKUP_PATH = r'C:\Users\MQPGMR\Desktop\Backups\db_backup'
+##Updated Path
+DB_BACKUP_PATH = r'C:\Users\MQPGMR\OneDrive - Military Car Sales, Inc\Desktop\Backups\db_backup'
 
 # Part 4 file locations
 MQII_FILE_LOCATION = r"C:\InstallShield 2010 Projects\Milquote II Version 7\Milquote II Version 7.ism"
@@ -40,15 +41,22 @@ LOG_FILE_LOCATION = r'C:\InstallShield 2010 Projects\Milquote II Version 7\Media
 # Part 5 file locations
 CD_PATH = r'C:\InstallShield 2010 Projects\Milquote II Version 7\Media\SINGLE_EXE_IMAGE\Disk Images\Disk1'
 DISK_PATH = r'c:\MQIIv7_CD'
-DISK_BACKUP_PATH = r'C:\Users\MQPGMR\Desktop\Backups\disk_backup'
+# Network drive for File Upload
+ONEDRIVE_DISK_PATH = r'C:\Users\MQPGMR\OneDrive - Military Car Sales, Inc\PCS - PCS-MQ Test Disc - PCS-MQ Test Disc\PCS MQ DISC'
+##Updated Path
+DISK_BACKUP_PATH = r'C:\Users\MQPGMR\OneDrive - Military Car Sales, Inc\Desktop\Backups\disk_backup'
 
 # Part 6 file locations
+## Deprecated
 PCS_FOLDER = r'\\sambadc\briantemp\MQ Process Disc Here\Edwin Morales\PCS MQ DISC'
 EDWIN_FOLDER = r'\\sambadc\briantemp\MQ Process Disc Here\Edwin Morales'
-BACKUP_ISO_FOLDER = r'C:\Users\MQPGMR\Desktop\Backups\old_build'
-BACKUP_PCS_FOLDER = r'C:\Users\MQPGMR\Desktop\Backups\old_build\PCS MQ DISC'
 BUILD_FILE_LOCATION = r"C:\MQII_CD_Projects\MQIIv7_CD.roxio"
 NEW_MQ = r"\\MQPROD7\Users\MQPGMR\Desktop\MQ_Daily_Disc"
+## Deprecated
+
+BACKUP_ISO_FOLDER = r'C:\Users\MQPGMR\OneDrive - Military Car Sales, Inc\Desktop\Backups\old_build'
+BACKUP_PCS_FOLDER = r'C:\Users\MQPGMR\OneDrive - Military Car Sales, Inc\Desktop\Backups\old_build\PCS MQ DISC'
+
 
 
 # ---------------------------------------------------------------------
@@ -461,19 +469,29 @@ def part_4(mq_location, version):
 
         # open and select application -- Filename: PCSTFR.EXE
         app = pywinauto.Application().start(mq_location + r'\isdev.exe')
-        time.sleep(10)
+        time.sleep(38)
         win = app.window(title='InstallShield')
 
         # Open MQII file
         pyautogui.press('alt')
         pyautogui.press('f')
         pyautogui.press('o')
-        time.sleep(0.5)
-        for i in range(6):
+        time.sleep(7)
+        for i in range(9):
             pyautogui.press('tab')
+            time.sleep(0.5)
+        time.sleep(3)
         pyautogui.typewrite(MQII_FILE_LOCATION)
         time.sleep(0.1)
         pyautogui.press("enter")
+        
+        #waiting for error pop ups
+        time.sleep(10)
+        pyautogui.press("enter")
+        
+        time.sleep(5)
+        pyautogui.press("enter")
+        #end wait
 
         # Start over if application is closed
         if not application_is_open("isdev"):
@@ -805,226 +823,43 @@ except Exception as err:
 
 print('\n\nPart 6...')
 try:
-    subject = part_6(ROXIO_LOCATION, email_string)
+    subject = email_string
+    #Deprecated for Win 11 Switch - TEMP - Skipping ISO creation and renaming shenanigans
+    #subject = part_6(ROXIO_LOCATION, email_string)
 except Exception as err:
     print('\nError executing part 6: ' + str(err) + "\n\n")
     os.system("pause")
 
 
 print('\nDisk build completed.\n')
-print('\nStarting Upload to OneDrive\n')
+print('\nStarting Upload to OneDrive Folder\n')
 time.sleep(5)
 
-#begin add files
-google_img = './mq_screenshots/google.png'
-explorer_img = './mq_screenshots/explorer2.png'
-bookmark_img = './mq_screenshots/bookmark.png'
-checkbox = './mq_screenshots/checkbox.png'
-path_img = './mq_screenshots/path.png'
+#New Upload Begin
 
-mq_drive_path = r"C:\MQIIv7_CD"
+#for each thing in MQIIv7, get the path, create path to copy location
+#check if thing is file or directory for different copy syntax
+#copies everything to copy location (mapped OneDrive folder)
+os.makedirs(ONEDRIVE_DISK_PATH, exist_ok=True)
+for each_item in os.listdir(DISK_PATH):
+    source_path = os.path.join(DISK_PATH, each_item)
+    copy_path = os.path.join(ONEDRIVE_DISK_PATH, each_item)
+    
+    if os.path.isfile(source_path):
+        print(f"\nCopying file to - {copy_path} \n")
+        shutil.copy2(source_path, copy_path)
+    elif os.path.isdir(source_path):
+        print(f"\nCopying directory to - {copy_path} \n")
+        shutil.copytree(source_path, copy_path, dirs_exist_ok=True)
 
-
-#open google
-'''DEPRECATED
-google_location = pyautogui.locateCenterOnScreen(google_img)
-pyautogui.click(google_location, button='right')
-time.sleep(1)
-pyautogui.typewrite('n')
-time.sleep(1)
-pyautogui.press('enter')
-time.sleep(2)
-'''
-#open google and nav to OneDrive URL
-pyautogui.press('winleft')
-time.sleep(2)
-pyautogui.typewrite('chrome')
-time.sleep(1)
-pyautogui.press('enter')
-time.sleep(2)
-onedrive_url = "hidden for security reasons"
-pyautogui.typewrite(onedrive_url)
-pyautogui.press('enter')
-time.sleep(10)
-
-#click correct OneDrive bookmark
-'''DEPRECATED
-bookmark_location = pyautogui.locateCenterOnScreen(bookmark_img)
-pyautogui.click(bookmark_location)
-time.sleep(10)
-'''
-
-#add files in OneDrive
-pyautogui.press('tab')
-time.sleep(.5)
-pyautogui.press('tab')
-time.sleep(.5)
-pyautogui.press('tab')
-time.sleep(.5)
-pyautogui.press('tab')
-time.sleep(.5)
-pyautogui.press('tab')
-time.sleep(.5)
-pyautogui.press('tab')
-time.sleep(.5)
-pyautogui.press('tab')
-time.sleep(.5)
-pyautogui.press('tab')
-time.sleep(.5)
-pyautogui.press('space')
-
-time.sleep(3)
-pyautogui.press('down')
-time.sleep(3)
-pyautogui.press('space')
-time.sleep(2)
-
-#click path url
-pyautogui.press('tab')
-time.sleep(1)
-pyautogui.press('tab')
-time.sleep(1)
-pyautogui.press('tab')
-time.sleep(1)
-pyautogui.press('tab')
-time.sleep(1)
-pyautogui.press('space')
-time.sleep(1)
-pyautogui.typewrite(mq_drive_path)
-time.sleep(1)
-pyautogui.press('enter')
-
-time.sleep(1)
-pyautogui.press('tab')
-time.sleep(1)
-pyautogui.press('tab')
-time.sleep(1)
-pyautogui.press('tab')
-time.sleep(1)
-pyautogui.press('tab')
-time.sleep(1)
-pyautogui.hotkey('ctrl', 'a')
-time.sleep(1)
-pyautogui.press('enter')
-time.sleep(1)
-#end add files
+#New Upload End
 
 
-time.sleep(3)
-
-
-#open new window for add folder
-'''DEPRECATED
-pyautogui.click(google_location, button='right')
-time.sleep(1)
-pyautogui.typewrite('n')
-time.sleep(1)
-pyautogui.press('enter')
-time.sleep(2)
-'''
-
-#open google and nav to OneDrive URL
-pyautogui.press('winleft')
-time.sleep(2)
-pyautogui.typewrite('chrome')
-time.sleep(1)
-pyautogui.press('enter')
-time.sleep(2)
-#no need to redeclare URL
-pyautogui.typewrite(onedrive_url)
-pyautogui.press('enter')
-time.sleep(10)
-
-#click correct OneDrive bookmark
-'''DEPRECATED
-bookmark_location = pyautogui.locateCenterOnScreen(bookmark_img)
-pyautogui.click(bookmark_location)
-time.sleep(10)
-'''
-
-#add folder in OneDrive
-pyautogui.press('tab')
-time.sleep(.5)
-pyautogui.press('tab')
-time.sleep(.5)
-pyautogui.press('tab')
-time.sleep(.5)
-pyautogui.press('tab')
-time.sleep(.5)
-pyautogui.press('tab')
-time.sleep(.5)
-pyautogui.press('tab')
-time.sleep(.5)
-pyautogui.press('tab')
-time.sleep(.5)
-pyautogui.press('tab')
-time.sleep(.5)
-pyautogui.press('space')
-
-
-time.sleep(3)
-pyautogui.press('down')
-time.sleep(.5)
-pyautogui.press('down')
-time.sleep(.5)
-pyautogui.press('space')
-time.sleep(3)
-
-#click path url
-pyautogui.press('tab')
-pyautogui.press('tab')
-pyautogui.press('tab')
-time.sleep(1)
-pyautogui.press('space')
-time.sleep(1)
-pyautogui.typewrite(mq_drive_path)
-pyautogui.press('enter')
-time.sleep(1)
-pyautogui.hotkey('shift', 'tab')
-time.sleep(1)
-pyautogui.hotkey('shift', 'tab')
-time.sleep(1)
-pyautogui.hotkey('shift', 'tab')
-time.sleep(1)
-pyautogui.hotkey('shift', 'tab')
-time.sleep(1)
-pyautogui.hotkey('shift', 'tab')
-time.sleep(1)
-#select Prereq Folder with spacebar
-pyautogui.press('space')
-time.sleep(1)
-pyautogui.press('tab')
-time.sleep(1)
-pyautogui.press('tab')
-time.sleep(1)
-pyautogui.press('tab')
-time.sleep(1)
-pyautogui.press('enter')
-time.sleep(3)
-#Submit pop up to confirm
-pyautogui.press('tab')
-pyautogui.press('enter')
-time.sleep(1)
-#end add folder
-
-#minimize both Chrome windows
-time.sleep(1)
-pyautogui.hotkey('alt', 'space')
-time.sleep(1)
-pyautogui.press('n')
-
-time.sleep(5)
-
-pyautogui.hotkey('alt', 'space')
-time.sleep(1)
-pyautogui.press('n')
-
-
-print("Waiting for Files to Upload before sending email")
+print("Waiting for Files to Sync before sending email")
 wait_time = 300
 
 # Countdown loop
-while wait_time > 0:
+while wait_time >= 0:
     print(f"\rTime remaining: {wait_time} seconds            ", end="", flush=True)
     time.sleep(1)
     wait_time -= 1
@@ -1034,7 +869,7 @@ while wait_time > 0:
 #API call to send Email to Daily MQ Group
 #202 = Good, Email Sent       400/404/40* = BAD, No Email
 #Contact Kevin - PCS
-url = "hidden for security reasons"
+url = "redacted URL"
 headers = {"Content-Type": "application/json"}
 data = {"subject": subject}
 
